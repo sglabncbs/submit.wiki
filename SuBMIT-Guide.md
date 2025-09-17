@@ -45,4 +45,19 @@ Additionally, model specific files such as radii.dat, interaction.pairs.dat, cgm
 		ModelDir("reddy2016/sopsc.cgmass.dat").copy2("cgmass.dat")
 		ModelDir("reddy2016/sopsc.btparams.dat").copy2("interactions.pairs.dat")
 ```
+## Adding model class in topology.py
+We first created a new class Reddy2016 as a child class of Topology. An object of class Reddy2017, will therefore include all the set of public methods (functions) and variables which are part of the Topology. If a given method or variable is re-defined in this class, then their definition in Reddy2016 will override the one from Topology.
+```
+Class Reddy2016(Topology): 
+	""" code """ 
+``` 
+The SOP-SC model differs significantly when compared to other models in <br>
+a)  Using a variant of finitely extensible nonlinear elastic (FENE) bonds, not implemented in GROMACS. <br>
+b)  Having no angle or torsion potential. <br>
+c)  Using a power 6 based repulsion potential. <br>
+d)  Including additional local repulsion terms which "compensates" for missing angle/torsion terms. <br><br>
 
+Equation below describes the SOP-SC Hamiltonian <br> 
+<img width="591" height="250" alt="image" src="https://github.com/user-attachments/assets/92a5fd5f-2dba-4ea1-bbcc-064fdbdc407e" /> <br> <br> 
+
+Table below lists the functions inherited from the Topology class.
