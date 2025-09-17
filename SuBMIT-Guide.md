@@ -1,0 +1,48 @@
+# Adding a New Model TO SuBMIT
+
+The topology.py in SuBMIT toolkit consists of four core classes, which include the Preprocess, OpenSMOGXML, MergeTop, Table and Topology class. 
+* Preprocess class takes the protein/nucleic acid object created by PDB_IO.py (with the structure information as input) and processes the data to be used for determining atom types or calculating bond lengths, bond angles, torsions, contacts etc.
+* OpenSMOGXML class includes functions for writing the OpenSMOG XML file. 
+* MergeTop class includes functions for merging topology files (.top and .xml) for homogenous or heterogenous multimeric systems.
+* Table class includes functions for writing GROMACS tabulated potential files for energy functions that are not implemented by default in GROMACS.
+* The Topology class includes a set of functions for writing different sections of the topology files (.top and .xml). For certain specfic models these functions cannot write specific sections to the GROMACS (.top) or OpenSMOG (.top and .xml) topology files. An example of such a model is the SOP/SOPSC model, briefly described below. To add new models to SuBMIT, the Topology class can be inherited from a new child class and each of its functions can be re-written based on model specific parameters. Below is an example guide on adding Maity-Reddy 2016 SOPSC model to SuBMIT. 
+
+## Adding Maity-Reddy 2016 SOPSC Model. 
+### Adding model preset argument (example --maity2016, --reddy2016 or --sopsc2016) in submit.py
+Adding model preset argument (example --maity2016, --reddy2016 or --sopsc2016)
+```
+	parser.add_argument("--maity2016","--reddy2016","--sopsc2016",action="store_true",help="Maity & Reddy 2016 SOP-SC CA-CB. 10.1021/jacs.5b11300")'
+```
+### Setting up model specific coarse-graining and force-field parameters supported as input arguments in SuBMIT. (in submit.py)
+Parameters such as level of coarse-graining, position of CG beads, force-constants, electrostatics, etc., are supported SuBMIT input argument and can be directly set. 
+
+```
+	if args.maity2016:
+		CGlevel["prot"]=2 # CA + CB model 
+		CGlevel["nucl"]=0 # no RNA/DNA support 
+		CB_com=True       # CB bead at sidechain COM 
+		bond_function=8   # use GROMACS tabulated bond potential 
+		prot_contmap.cutoff=8.0     #use 8 A cutoff to calculate contact map 
+		prot_contmap.type=2         #determine contact map from CG structure 
+		prot_contmap.func=1         #Use LJ-10-12 contact
+		prot_contmap.custom_pairs=True    #Use contact pair interaction strengths from user generated "interactions.pairs.dat"
+		excl_rule=2                       #use arithmetic mean of exclusion volume radii  
+		charge.CB=True                    #Add charge on CB (for non-native sequence-based electrostatics)
+		CB_gly=True                       #Add CB for Glycine 
+		fconst.Kb_prot=20.0*fconst.caltoj #Bond force constant 
+		fconst.Kr_prot=1.0*fconst.caltoj  #Non-local repulsion constant
+		cg_radii=True                     #custom CG bead radii from user generated "radii.dat" 
+		charge.debye=True                 #Use Debye-Huckel potential
+		charge.dielec=10                  #Dielctric constant of electrostatics
+		charge.iconc=0.01		  #Monovalent ion concentration in M, for determining Debye-length
+		charge.debye_temp=300	          #Temperature in K, for determining Debye-length
+		CG_mass=True                      #custom CG bead mass from user generated "radii.dat" 
+```
+Additionally, model specific files such as radii.dat, interaction.pairs.dat, cgmass.dat can be stored in a directory (say reddy2016) inside the repository "models" directory. The ModelDir class in submit.py can be used to copy these files to the current working directory. 
+```
+	if args.maity2016:
+		ModelDir("reddy2016/sopsc.radii.dat").copy2("radii.dat")
+		ModelDir("reddy2016/sopsc.cgmass.dat").copy2("cgmass.dat")
+		ModelDir("reddy2016/sopsc.btparams.dat").copy2("interactions.pairs.dat")
+```
+
