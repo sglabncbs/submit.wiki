@@ -24,7 +24,7 @@ Parameters such as level of coarse-graining, position of CG beads, force-constan
 		bond_function=8   # use GROMACS tabulated bond potential 
 		prot_contmap.cutoff=8.0     #use 8 A cutoff to calculate contact map 
 		prot_contmap.type=2         #determine contact map from CG structure 
-		prot_contmap.func=1         #Use LJ-10-12 contact
+		prot_contmap.func=1         #Use LJ-6-12 contact
 		prot_contmap.custom_pairs=True    #Use contact pair interaction strengths from user generated "interactions.pairs.dat"
 		excl_rule=2                       #use arithmetic mean of exclusion volume radii  
 		charge.CB=True                    #Add charge on CB (for non-native sequence-based electrostatics)
@@ -58,6 +58,26 @@ c)  Using a power 6 based repulsion potential. <br>
 d)  Including additional local repulsion terms which "compensates" for missing angle/torsion terms. <br><br>
 
 Equation below describes the SOP-SC Hamiltonian <br> 
-<img width="591" height="250" alt="image" src="https://github.com/user-attachments/assets/92a5fd5f-2dba-4ea1-bbcc-064fdbdc407e" /> <br> <br> 
+<img width="591" height="250" alt="image" src="https://github.com/user-attachments/assets/92a5fd5f-2dba-4ea1-bbcc-064fdbdc407e" /> <br> 
+In the above equation $K_b$ is the bond force constant, $A_0$ defines the width of the FENE bond potential, ,$K_{rep}$ is the strength of the local (angle) and non-local repulsion terms, $\epsilon_{bb}$ and $\epsilon_{bs}$ are the strengths of the attractive contact pair potential for backbone-backbone and backbone-sidechain beads. $\{epsilon}_{sc}$ is the [Betancourt-Thirumalai sidechain-sidechain pair potential](https://github.com/sglabncbs/submit/blob/main/models/reddy2016/sopsc.btparams.dat)). $K_B$ is the Boltzmann constant and T is the simulation temperature.<br> 
 
-Table below lists the functions inherited from the Topology class.
+Table below lists the functions inherited from the Topology class.<br>
+Function | Input Parameters | Description
+-- | -- | --
+__init__() | PDB data object, force constant object, CG level dictionary, number of molecule dictionary, contact map object, optional parameters | Initialized while creating the Topology object.
+write_header() | Output file handler | Writes .top file header section.
+write_footer() | Output file handler | Writes .top file footer section.
+write_protein_atomtypes() / write_nucleicacid_atomtypes() | Output file handler, CG level, radius dictionary, sequence, preprocessed data object | Writes .top "atomtypes" section.
+write_protein_nonbondparams() / write_nucleicacid_nonbondparams() | Output file handler, exclusion volume combination rule, preprocessed data object | Writes .top "nonbonded_params" and .xml "nonbond" section.
+write_moleculetype() | Output file handler | Writes .top "moleculetype" section.
+write_protein_atoms() / write_nucleicacid_atoms() | Output file handler, sequence, CG level, CG file name, include charge Boolean | Writes .top "atoms" section.
+write_protein_bonds() / write_nucleicacid_bonds() | Output file handler, preprocessed data object, bond function type | Writes .top "bonds" section.
+write_protein_angles() / write_nucleicacid_angles() | Output file handler, preprocessed data object | Writes .top "angles" section.
+write_protein_dihedrals() / write_nucleicacid_dihedrals() | Output file handler, preprocessed data object | Writes .top "dihedrals" section.
+write_protein_pairs() / write_nucleicacid_pairs() | Output file handler, preprocessed data object, exclusion volume combination rule, coulomb parameters | Writes .top "pairs" and .xml "contacts" section.
+write_exclusions() | Output file handler, preprocessed data object | Writes .top "exclusions" section.
+__next__() | None | Actions performed after writing files for one input PDB.
+write_topfile() | Output top file name, exclusion volume combination rule, coulomb parameters, bond function, radius dictionary | Loops over PDB data, creates individual files, and calls the above functions in order.
+
+<br>
+
