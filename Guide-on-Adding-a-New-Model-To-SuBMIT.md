@@ -120,9 +120,11 @@ Thats it!!!. Time to test new model
 
 ### Invoking the added model
 Running Maity-Reddy 2016 for protein-L
-"""
+```
 python submit.py --sopsc2016 --aa_pdb 1HZ6_H.pdb #for GROMACS
+```
 or 
+```
 python submit.py --sopsc2016 --aa_pdb 1HZ6_H.pdb --opensmog #for OpenSMOG
-"""
+```
 ><b><i>NOTE: After adding a new model, while not necessary, it's a good practice to add the corresponding example PDB file(s), submit input arguments and MD parameters along with MD run command(s) in the example subdirectory of the repository. </i></b>
