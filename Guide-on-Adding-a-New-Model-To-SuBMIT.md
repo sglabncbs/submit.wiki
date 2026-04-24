@@ -16,7 +16,7 @@ Adding model preset argument (example --maity2016, --reddy2016 or --sopsc2016)
 ### Setting up model specific coarse-graining and force-field parameters supported as input arguments in SuBMIT. (in submit.py)
 Parameters such as level of coarse-graining, position of CG beads, force-constants, electrostatics, etc., are supported SuBMIT input argument and can be directly set. 
 
-```
+```python
 	if args.maity2016:
 		CGlevel["prot"]=2 # CA + CB model 
 		CGlevel["nucl"]=0 # no RNA/DNA support 
@@ -39,7 +39,7 @@ Parameters such as level of coarse-graining, position of CG beads, force-constan
 		CG_mass=True                      #custom CG bead mass from user generated "radii.dat" 
 ```
 Additionally, model specific files such as radii.dat, interaction.pairs.dat, cgmass.dat can be stored in a directory (say reddy2016) inside the repository "models" directory. The ModelDir class in submit.py can be used to copy these files to the current working directory. 
-```
+```python
 	if args.maity2016:
 		ModelDir("reddy2016/sopsc.radii.dat").copy2("radii.dat")
 		ModelDir("reddy2016/sopsc.cgmass.dat").copy2("cgmass.dat")
@@ -47,7 +47,7 @@ Additionally, model specific files such as radii.dat, interaction.pairs.dat, cgm
 ```
 ## Adding model class in topology.py
 We first created a new class Reddy2016 as a child class of Topology. An object of class Reddy2017, will therefore include all the set of public methods (functions) and variables which are part of the Topology. If a given method or variable is re-defined in this class, then their definition in Reddy2016 will override the one from Topology.
-```
+```python
 Class Reddy2016(Topology): 
 	""" code """ 
 ``` 
@@ -107,7 +107,7 @@ write_protein_pairs() | [View Code](https://github.com/sglabncbs/submit/blob/075
 ### Adding condition for creating Reddy2016 object, instead of default Topology object. (in submit.py)
 
 Finally at the end of the main() function, if the model preset is used, the Model object variable (named topdata in submit.py) must be assigned Reddy2016 object instead of Topology, and topdata.write_topfile() method should be called. Given that there are multiple predefined model presets already encoded in submit, multiple "if" and "elif" conditions are defined for different models presets. A new model can be added in between or (to keep it organized) right before the "else" that reverts to using default Topology class if no preset model is invoked. 
-```
+```python
 		elif args.reddy2016:
 			top=Reddy2016(allatomdata=pdbdata,fconst=fconst,CGlevel=CGlevel,Nmol=Nmol,cmap=(prot_contmap,nucl_contmap,inter_contmap),opt=opt)
 			topdata=top.write_topfile(outtop=topfile,excl=excl_rule,rad=rad,charge=charge,bond_function=bond_function,CBchiral=CB_chiral)
@@ -120,11 +120,11 @@ Thats it!!!. Time to test new model
 
 ### Invoking the added model
 Running Maity-Reddy 2016 for protein-L
-```
+```bash
 python submit.py --sopsc2016 --aa_pdb 1HZ6_H.pdb #for GROMACS
 ```
 or 
-```
+```bash
 python submit.py --sopsc2016 --aa_pdb 1HZ6_H.pdb --opensmog #for OpenSMOG
 ```
 ><b><i>NOTE: After adding a new model, while not necessary, it's a good practice to add the corresponding example PDB file(s), submit input arguments and MD parameters along with MD run command(s) in the example subdirectory of the repository. </i></b>
